@@ -73,6 +73,8 @@ struct PlayerStat: Identifiable {
     let id = UUID()
     var name: String
     var times: [Double] = []
+    var wins: Int = 0
+    var losses: Int = 0
     
     var fastest: Double? {
         times.min()

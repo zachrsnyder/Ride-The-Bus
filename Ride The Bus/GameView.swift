@@ -117,6 +117,11 @@ struct GameView: View {
             
             Text("Fastest: \(fastestText)")
             Text("Slowest: \(slowestText)")
+            Text("Current Player: \(currentPlayerRecordText)")
+            Text("Session Wins: \(totalWins)")
+                .foregroundColor(.green)
+            Text("Session Losses: \(totalLosses)")
+                .foregroundColor(.red)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
@@ -195,6 +200,26 @@ struct GameView: View {
             return "None yet"
         }
         return "\(stat.name) - \(formatTime(stat.time))"
+    }
+    
+    var currentPlayerRecordText: String {
+        guard let player = players.first(where: { $0.name == currentPlayerName }) else {
+            return "0W - 0L"
+        }
+        
+        return "\(player.wins)W - \(player.losses)L"
+    }
+    
+    var totalWins: Int {
+        players.reduce(0) { total, player in
+            total + player.wins
+        }
+    }
+    
+    var totalLosses: Int {
+        players.reduce(0) { total, player in
+            total + player.losses
+        }
     }
     
     func guessButton(_ title: String, color: Color, action: @escaping () -> Void) -> some View {
@@ -314,7 +339,7 @@ struct GameView: View {
     func finishRun(didWin: Bool, message: String) {
         let finalTime = Date().timeIntervalSince(runStart)
         elapsedTime = finalTime
-        recordTime(finalTime)
+        recordResult(time: finalTime, didWin: didWin)
         result = GameResult(
             didWin: didWin,
             playerName: currentPlayerName,
@@ -329,12 +354,19 @@ struct GameView: View {
         }
     }
     
-    func recordTime(_ time: Double) {
+    func recordResult(time: Double, didWin: Bool) {
         addPlayerIfNeeded(currentPlayerName)
         guard let index = players.firstIndex(where: { $0.name == currentPlayerName }) else {
             return
         }
+        
         players[index].times.append(time)
+        
+        if didWin {
+            players[index].wins += 1
+        } else {
+            players[index].losses += 1
+        }
     }
     
     func allFinishedRuns() -> [(name: String, time: Double)] {
